@@ -1,0 +1,9 @@
+{
+  "source_system": "payments",
+  "idempotency_key": "transfer-2026-11-17-0001",
+  "user_id": "demo-user-1",
+  "type": "TRANSACTIONAL",
+  "event_type": "TRANSFER_CONFIRMED",
+  "message": "Перевод выполнен",
+  "preferred_channels": ["PUSH", "SMS", "EMAIL"]
+}

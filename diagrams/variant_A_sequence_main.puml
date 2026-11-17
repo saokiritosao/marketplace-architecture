@@ -1,0 +1,25 @@
+@startuml
+!theme plain
+title Вариант A: Нормальная доставка push
+autonumber
+participant "Банк" as S
+participant "API" as API
+participant "PostgreSQL" as DB
+participant "Outbox Relay" as RELAY
+participant "Kafka" as MQ
+participant "Оркестратор" as W
+participant "Push" as P
+S -> API: POST /notifications
+API -> DB: INSERT + outbox
+DB --> API: COMMIT
+API --> S: 202 Accepted
+RELAY -> DB: Получить outbox
+DB --> RELAY: Новые события
+RELAY -> MQ: Публикация события
+MQ -> W: Consume + CAS
+W -> DB: CAS: push attempt
+W -> P: Push через adapter
+P --> W: Provider accepted
+W -> DB: Сохранить результат
+W -> MQ: Commit offset
+@enduml

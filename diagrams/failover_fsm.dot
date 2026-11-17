@@ -1,0 +1,16 @@
+digraph G {
+ graph [label="Failover state machine - logical level", labelloc=t, fontname="DejaVu Sans", fontsize=21, bgcolor=white, pad=0.35, ranksep=0.5];
+ node [shape=box, style="rounded,filled", fillcolor="#eff6fc", color="#b0c8d9", fontname="DejaVu Sans", fontsize=12];
+ edge [fontname="DejaVu Sans", fontsize=10, arrowsize=0.7];
+ QUEUED -> SENDING [label="reserve attempt"];
+ SENDING -> PROVIDER_ACCEPTED [label="accepted", color="#399968"];
+ SENDING -> RETRY_WAIT [label="429/503 + budget"];
+ RETRY_WAIT -> SENDING [label="backoff"];
+ SENDING -> UNKNOWN [label="timeout / crash"];
+ UNKNOWN -> PROVIDER_ACCEPTED [label="status query: accepted", color="#399968"];
+ UNKNOWN -> QUEUED [label="grace expired + risk flag"];
+ SENDING -> QUEUED [label="definitive failure: next channel"];
+ QUEUED -> EXHAUSTED [label="no channels left"];
+ SENDING -> EXPIRED [label="deadline reached"];
+ UNKNOWN -> EXPIRED [label="deadline reached"];
+}

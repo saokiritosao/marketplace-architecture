@@ -1,0 +1,19 @@
+digraph G {
+ graph [label="Go prototype - component map (NOT production)", labelloc=t, fontname="DejaVu Sans", fontsize=22, bgcolor="white", ranksep=0.85, pad=0.4];
+ node [shape=box, style="rounded,filled", fillcolor="#eff6fc", color="#adc6d9", fontname="DejaVu Sans", fontsize=12, margin="0.2,0.16"];
+ edge [fontname="DejaVu Sans", color="#71869b", arrowsize=0.7];
+ client [label="curl / external producer\nPOST + GET", fillcolor="#faf1dd"];
+ api [label="HTTPServer (net/http)\nPOST /v1/notifications\nGET status / preferences"];
+ store [label="Store\nIdempotency + Mutex\nAppend + fsync + Replay"];
+ engine [label="Engine\nState machine + retry\nUNKNOWN reconciliation"];
+ journal [label="Local JSONL journal\nOnly for demo",fillcolor="#e8f3e6"];
+ fake [label="DemoProvider\nModes: accepted/rejected/\ntemporary/unknown",fillcolor="#faf1dd"];
+ metrics [label="/metrics\nDemo counters"];
+ client -> api [label="HTTP"];
+ api -> store [label="Create / Get / SetPrefs"];
+ store -> journal [label="Append+Sync", dir=both];
+ engine -> store [label="Due / Update", dir=both];
+ engine -> fake [label="Send / Lookup"];
+ api -> fake [label="/demo/providers/*"];
+ api -> metrics [style=dashed];
+}

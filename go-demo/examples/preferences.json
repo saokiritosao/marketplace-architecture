@@ -1,0 +1,6 @@
+{
+  "user_id": "demo-user-1",
+  "marketing_opt_in": true,
+  "service_opt_in": true,
+  "disabled_channels": {"PUSH": false, "SMS": false, "EMAIL": false}
+}

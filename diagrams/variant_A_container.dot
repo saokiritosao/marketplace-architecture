@@ -1,0 +1,32 @@
+digraph architecture {
+    graph [label="C4 Container — вариант A", labelloc="t", fontsize=23,
+      fontname="DejaVu Sans", ranksep=0.85, nodesep=0.38, pad=0.3,
+      bgcolor="white", splines=polyline, compound=true];
+    node [shape=box, style="rounded,filled", color="#b9c9d9", fillcolor="#eef4fc",
+      fontname="DejaVu Sans", fontsize=12, margin="0.18,0.14"];
+    edge [color="#71869b", fontname="DejaVu Sans", fontsize=10, arrowsize=0.75];
+    bank [label="Банковские системы\n[External Software Systems]", fillcolor="#f8f1df"];
+    provider [label="Push / SMS / email\n[External Providers]", fillcolor="#f8f1df"];
+    subgraph cluster_platform {
+      label="Notification Platform [Software System]"; style="rounded,dashed";
+      color="#a3b8c9"; fontsize=15; fontname="DejaVu Sans";
+      api [label="Notification API\n[Go Container]\nДедупликация + durable ACK"];
+      db [label="PostgreSQL HA\n[Database]\nУведомления, попытки, outbox", fillcolor="#e7f5ef"];
+      relay [label="Outbox Relay\n[Go Container]\nНадёжная публикация"];
+      broker [label="Apache Kafka\n[Event Broker / RF=3]\nCritical / Service / Marketing", fillcolor="#e7f5ef"];
+      orchestrator [label="Delivery Orchestrator\n[Go Container]\nPolicy + state machine + failover"];
+      adapters [label="Channel Adapters\n[Go Container]\nPush / SMS / Email"];
+      redis [label="Redis\n[Cache]\nPreferences / rate limits", fillcolor="#e7f5ef"];
+      observ [label="OTel + Prometheus\n[Telemetry]\nМетрики, логи, trace", fillcolor="#eef2f6"];
+      api -> db [label="ACID transaction"];
+      db -> relay [label="outbox"];
+      relay -> broker [label="publish + confirm"];
+      broker -> orchestrator [label="events"];
+      orchestrator -> db [label="CAS + attempts", constraint=false];
+      orchestrator -> redis [label="policy"];
+      orchestrator -> adapters [label="send"];
+      adapters -> observ [style=dotted, label="telemetry", constraint=false];
+    }
+    bank -> api [label="POST /notifications"];
+    adapters -> provider [label="provider API"];
+    }
